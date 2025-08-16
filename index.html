@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hardcore Puzzles</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+
+        :root {
+            --primary-color: #004d40;
+            --secondary-color: #009688;
+            --bg-color: #e0f2f1;
+            --text-color: #212121;
+            --success-color: #4CAF50;
+            --error-color: #f44336;
+            --button-hover-color: #00796B;
+            --puzzle-bg: #fff;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            --link-color: #1a73e8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            line-height: 1.6;
+        }
+
+        .container {
+            text-align: center;
+            background: var(--puzzle-bg);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--box-shadow);
+            max-width: 900px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        h1 {
+            font-weight: 900;
+            margin: 0;
+            font-size: 2.8em;
+            color: var(--primary-color);
+        }
+
+        h2 {
+            font-weight: 700;
+            font-size: 1.8em;
+            color: var(--secondary-color);
+            margin-top: 0;
+        }
+
+        #level-info {
+            font-size: 1.2em;
+            font-weight: 400;
+            color: #757575;
+            margin-bottom: 20px;
+        }
+
+        /* Common Puzzle Elements */
+        .puzzle-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        #message-box {
+            font-size: 1.2em;
+            font-weight: 700;
+            min-height: 20px;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .success {
+            color: var(--success-color);
+        }
+
+        .error {
+            color: var(--error-color);
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .button {
+            padding: 12px 24px;
+            font-size: 1em;
+            font-weight: bold;
+            color: #fff;
+            background-color: var(--primary-color);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .button:hover {
+            background-color: var(--button-hover-color);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .button:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Link Display */
+        #secret-link-container {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f0f0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            font-family: 'Courier New', Courier, monospace;
+            word-break: break-all;
+        }
+
+        .link-part {
+            font-size: 1.1em;
+            color: #9e9e9e;
+        }
+
+        .link-part.unlocked {
+            color: var(--link-color);
+        }
+
+        /* Level 1: Word Match */
+        #word-target {
+            font-size: 2.5em;
+            font-weight: 900;
+            letter-spacing: 5px;
+            color: var(--primary-color);
+            min-height: 1.5em;
+        }
+
+        #scrambled-letters {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .letter-tile {
+            width: 60px;
+            height: 60px;
+            background-color: var(--bg-color);
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--primary-color);
+            cursor: pointer;
+            transition: transform 0.1s ease, background-color 0.3s;
+        }
+        
+        .letter-tile:hover {
+            background-color: #cfd8dc;
+        }
+
+        .letter-tile.selected {
+            background-color: var(--primary-color);
+            color: #fff;
+        }
+
+        /* Level 2: Box Match */
+        #box-match-board {
+            display: grid;
+            gap: 10px;
+            margin: 20px auto;
+        }
+
+        .box-tile {
+            width: 80px;
+            height: 80px;
+            background-color: #80cbc4;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 2.5em;
+            color: transparent;
+            transition: transform 0.3s, background-color 0.3s;
+            transform-style: preserve-3d;
+            box-shadow: var(--box-shadow);
+        }
+
+        .box-tile.flipped {
+            background-color: var(--secondary-color);
+            color: #fff;
+            transform: rotateY(180deg);
+        }
+
+        .box-tile i {
+            backface-visibility: hidden;
+            transform: rotateY(180deg);
+        }
+
+        .box-tile.matched {
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        /* Level 3: Murder Mystery */
+        #murder-mystery-qns {
+            text-align: left;
+            padding: 10px;
+            background: var(--bg-color);
+            border-radius: var(--border-radius);
+        }
+
+        #mystery-question {
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        #mystery-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-size: 1.1em;
+            padding: 10px;
+            border-radius: 8px;
+            background: #fff;
+            border: 1px solid #ddd;
+            transition: background-color 0.2s;
+        }
+        
+        .option-label:hover {
+            background-color: #f5f5f5;
+        }
+
+        .option-label input[type="checkbox"] {
+            margin-right: 15px;
+            transform: scale(1.5);
+        }
+
+        #tries-left {
+            font-size: 1em;
+            font-weight: bold;
+            color: var(--error-color);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            h1 { font-size: 2em; }
+            h2 { font-size: 1.5em; }
+            .container { padding: 20px; }
+            .button { padding: 10px 20px; }
+            .letter-tile { width: 45px; height: 45px; font-size: 1.5em; }
+            .box-tile { width: 60px; height: 60px; font-size: 2em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Hardcore Puzzles</h1>
+        <h2 id="level-display">Level 1: Word Match</h2>
+        <p id="level-info"></p>
+        
+        <!-- Puzzle content container -->
+        <div id="puzzle-container"></div>
+        
+        <div id="secret-link-container">
+            <span id="link-part-0" class="link-part">???</span>
+            <span id="link-part-1" class="link-part">???</span>
+            <span id="link-part-2" class="link-part">???</span>
+        </div>
+        
+        <div id="message-box"></div>
+        <div class="controls">
+            <button id="check-btn" class="button" style="display: none;">Check Answer</button>
+            <button id="next-level-btn" class="button" style="display: none;">Next Level</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const levelDisplay = document.getElementById('level-display');
+            const levelInfo = document.getElementById('level-info');
+            const puzzleContainer = document.getElementById('puzzle-container');
+            const messageBox = document.getElementById('message-box');
+            const checkBtn = document.getElementById('check-btn');
+            const nextLevelBtn = document.getElementById('next-level-btn');
+            const linkPartSpans = [
+                document.getElementById('link-part-0'),
+                document.getElementById('link-part-1'),
+                document.getElementById('link-part-2')
+            ];
+
+            let currentLevel = 0;
+            const levels = [
+                // Level 1: Word Match
+                {
+                    title: 'Word Match',
+                    info: 'Unscramble the letters to form the correct word. Click the letters in the right order.',
+                    puzzleType: 'word-match',
+                    puzzleData: {
+                        words: [
+                            'AI', 'VISION', 'DATA', 'SCIENCE', 'PYTHON',
+                            'ALGORITHM', 'NETWORK', 'MACHINE', 'LEARNING',
+                            'GENERATIVE', 'FINTECH', 'BIOLOGY', 'ELECTRONICS'
+                        ]
+                    },
+                    linkPart: 'https://transformbanglah'
+                },
+                // Level 2: Box Match
+                {
+                    title: 'Box Match',
+                    info: 'Find all the matching pairs. Click on two boxes at a time to reveal their contents.',
+                    puzzleType: 'box-match',
+                    puzzleData: {
+                        pairs: 8,
+                        icons: [
+                            'brain', 'robot', 'code', 'atom', 'dna',
+                            'microchip', 'chart-bar', 'shield-halved',
+                            'earth-americas', 'star'
+                        ]
+                    },
+                    linkPart: 'desh.github.io/NextC'
+                },
+                // Level 3: Murder Mystery
+                {
+                    title: 'Murder Mystery',
+                    info: 'Solve the case! The butler was found poisoned. There are three suspects who could have done it. You have three tries to find the correct combination of suspects. The wrong choices will lead to a dead end.',
+                    puzzleType: 'murder-mystery',
+                    puzzleData: {
+                        question: 'Who murdered Mr. Harrington?',
+                        options: [
+                            { id: 'butler', name: 'James, the Butler' },
+                            { id: 'chef', name: 'Maria, the Chef' },
+                            { id: 'gardener', name: 'David, the Gardener' },
+                            { id: 'daughter', name: 'Eleanor, the Daughter' },
+                            { id: 'accountant', name: 'Mr. Smith, the Accountant' },
+                            { id: 'lawyer', name: 'Ms. Chen, the Lawyer' },
+                            { id: 'neighbor', name: 'Mr. Johnson, the Neighbor' },
+                            { id: 'postman', name: 'Thomas, the Postman' },
+                            { id: 'maid', name: 'Susan, the Maid' },
+                            { id: 'chauffeur', name: 'Robert, the Chauffeur' }
+                        ],
+                        correctAnswers: ['gardener', 'lawyer', 'maid'],
+                        tries: 3
+                    },
+                    linkPart: 'hapter-Moumita/'
+                }
+            ];
+
+            let gameState = {
+                wordMatch: {
+                    currentWord: '',
+                    selectedLetters: [],
+                    scrambledLetters: []
+                },
+                boxMatch: {
+                    firstBox: null,
+                    secondBox: null,
+                    lockBoard: false,
+                    matchedPairs: 0
+                },
+                murderMystery: {
+                    triesLeft: 0,
+                    selectedOptions: []
+                }
+            };
+            
+            // Starts or resets the current level
+            function startLevel() {
+                const levelData = levels[currentLevel];
+                levelDisplay.textContent = `Level ${currentLevel + 1}: ${levelData.title}`;
+                levelInfo.textContent = levelData.info;
+                messageBox.innerHTML = '';
+                checkBtn.style.display = 'none';
+                nextLevelBtn.style.display = 'none';
+
+                // Clear previous puzzle
+                puzzleContainer.innerHTML = '';
+
+                // Initialize the specific puzzle based on its type
+                switch (levelData.puzzleType) {
+                    case 'word-match':
+                        initWordMatch();
+                        break;
+                    case 'box-match':
+                        initBoxMatch();
+                        break;
+                    case 'murder-mystery':
+                        initMurderMystery();
+                        break;
+                }
+            }
+
+            // Unlocks a part of the secret link
+            function unlockLinkPart() {
+                const linkPart = levels[currentLevel].linkPart;
+                linkPartSpans[currentLevel].textContent = linkPart;
+                linkPartSpans[currentLevel].classList.add('unlocked');
+            }
+
+            // LEVEL 1: WORD MATCH
+            function initWordMatch() {
+                const wordData = levels[0].puzzleData;
+                const randomWord = wordData.words[Math.floor(Math.random() * wordData.words.length)];
+                gameState.wordMatch.currentWord = randomWord;
+                gameState.wordMatch.selectedLetters = [];
+                
+                // Shuffle the letters
+                const letters = randomWord.split('');
+                const scrambled = [...letters].sort(() => Math.random() - 0.5);
+                gameState.wordMatch.scrambledLetters = scrambled;
+                
+                const html = `
+                    <div id="word-target"></div>
+                    <div id="scrambled-letters">
+                        ${scrambled.map((letter, index) => `<div class="letter-tile" data-letter="${letter}">${letter}</div>`).join('')}
+                    </div>
+                `;
+                puzzleContainer.innerHTML = html;
+                
+                const letterTiles = puzzleContainer.querySelectorAll('.letter-tile');
+                letterTiles.forEach(tile => {
+                    tile.addEventListener('click', (e) => handleLetterClick(e.target));
+                });
+
+                checkBtn.style.display = 'block';
+                checkBtn.textContent = 'Check Word';
+                checkBtn.onclick = checkWordMatch;
+            }
+
+            function handleLetterClick(tile) {
+                if (tile.classList.contains('selected')) return;
+
+                const targetDiv = puzzleContainer.querySelector('#word-target');
+                const letter = tile.dataset.letter;
+                
+                gameState.wordMatch.selectedLetters.push(letter);
+                targetDiv.textContent += letter;
+                
+                tile.classList.add('selected');
+            }
+
+            function checkWordMatch() {
+                const selectedWord = gameState.wordMatch.selectedLetters.join('');
+                if (selectedWord === gameState.wordMatch.currentWord) {
+                    messageBox.textContent = 'Correct! Part of the link is revealed.';
+                    messageBox.classList.remove('error');
+                    messageBox.classList.add('success');
+                    nextLevelBtn.style.display = 'block';
+                    unlockLinkPart();
+                } else {
+                    messageBox.textContent = 'Incorrect word. Try again.';
+                    messageBox.classList.remove('success');
+                    messageBox.classList.add('error');
+                    
+                    // Reset the state and UI for the next try
+                    gameState.wordMatch.selectedLetters = [];
+                    puzzleContainer.querySelector('#word-target').textContent = '';
+                    puzzleContainer.querySelectorAll('.letter-tile').forEach(tile => {
+                        tile.classList.remove('selected');
+                    });
+                }
+            }
+            
+            // LEVEL 2: BOX MATCH
+            function initBoxMatch() {
+                const boxData = levels[1].puzzleData;
+                const icons = [...boxData.icons];
+                const selectedIcons = [];
+                // Select a subset of icons for the puzzle
+                while(selectedIcons.length < boxData.pairs) {
+                    const randomIndex = Math.floor(Math.random() * icons.length);
+                    selectedIcons.push(icons.splice(randomIndex, 1)[0]);
+                }
+                
+                // Duplicate and shuffle the selected icons for matching pairs
+                const puzzleIcons = [...selectedIcons, ...selectedIcons].sort(() => Math.random() - 0.5);
+                
+                gameState.boxMatch.matchedPairs = 0;
+                gameState.boxMatch.firstBox = null;
+                gameState.boxMatch.secondBox = null;
+                gameState.boxMatch.lockBoard = false;
+
+                const gridCols = Math.sqrt(puzzleIcons.length);
+                const boardHtml = `
+                    <div id="box-match-board" style="grid-template-columns: repeat(${gridCols}, 1fr);">
+                        ${puzzleIcons.map((icon) => `
+                            <div class="box-tile" data-icon="${icon}">
+                                <i class="fa-solid fa-${icon}"></i>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                puzzleContainer.innerHTML = boardHtml;
+                
+                const boxTiles = puzzleContainer.querySelectorAll('.box-tile');
+                boxTiles.forEach(tile => {
+                    tile.addEventListener('click', () => flipBox(tile));
+                });
+            }
+
+            function flipBox(box) {
+                if (gameState.boxMatch.lockBoard || box === gameState.boxMatch.firstBox || box.classList.contains('matched')) {
+                    return;
+                }
+                
+                box.classList.add('flipped');
+                
+                if (!gameState.boxMatch.firstBox) {
+                    gameState.boxMatch.firstBox = box;
+                    return;
+                }
+                
+                gameState.boxMatch.secondBox = box;
+                checkForMatch();
+            }
+            
+            function checkForMatch() {
+                const isMatch = gameState.boxMatch.firstBox.dataset.icon === gameState.boxMatch.secondBox.dataset.icon;
+                
+                if (isMatch) {
+                    disableBoxes();
+                } else {
+                    unflipBoxes();
+                }
+            }
+
+            function disableBoxes() {
+                gameState.boxMatch.firstBox.classList.add('matched');
+                gameState.boxMatch.secondBox.classList.add('matched');
+                gameState.boxMatch.matchedPairs++;
+                
+                resetBoard();
+                
+                const totalPairs = levels[1].puzzleData.pairs;
+                if (gameState.boxMatch.matchedPairs === totalPairs) {
+                    messageBox.textContent = 'All pairs found! Part of the link is revealed.';
+                    messageBox.classList.add('success');
+                    messageBox.classList.remove('error');
+                    nextLevelBtn.style.display = 'block';
+                    unlockLinkPart();
+                }
+            }
+
+            function unflipBoxes() {
+                gameState.boxMatch.lockBoard = true;
+                setTimeout(() => {
+                    gameState.boxMatch.firstBox.classList.remove('flipped');
+                    gameState.boxMatch.secondBox.classList.remove('flipped');
+                    resetBoard();
+                }, 1000);
+            }
+
+            function resetBoard() {
+                gameState.boxMatch.firstBox = null;
+                gameState.boxMatch.secondBox = null;
+                gameState.boxMatch.lockBoard = false;
+            }
+
+            // LEVEL 3: MURDER MYSTERY
+            function initMurderMystery() {
+                const mysteryData = levels[2].puzzleData;
+                gameState.murderMystery.triesLeft = mysteryData.tries;
+                gameState.murderMystery.selectedOptions = [];
+                
+                const optionsHtml = mysteryData.options.map(opt => `
+                    <label class="option-label">
+                        <input type="checkbox" name="suspect" value="${opt.id}">
+                        ${opt.name}
+                    </label>
+                `).join('');
+
+                const html = `
+                    <div id="murder-mystery-qns">
+                        <p id="mystery-question">${mysteryData.question}</p>
+                        <div id="mystery-options">
+                            ${optionsHtml}
+                        </div>
+                    </div>
+                    <p id="tries-left">Tries left: ${gameState.murderMystery.triesLeft}</p>
+                `;
+                puzzleContainer.innerHTML = html;
+
+                checkBtn.style.display = 'block';
+                checkBtn.textContent = 'Submit Suspects';
+                checkBtn.onclick = checkMysteryAnswers;
+            }
+            
+            function checkMysteryAnswers() {
+                const mysteryData = levels[2].puzzleData;
+                const checkboxes = puzzleContainer.querySelectorAll('input[name="suspect"]:checked');
+                const selectedIds = Array.from(checkboxes).map(cb => cb.value);
+                
+                // Clear the message box on each attempt
+                messageBox.innerHTML = '';
+                
+                // Check if the user selected exactly 3 options
+                if (selectedIds.length !== mysteryData.correctAnswers.length) {
+                    messageBox.textContent = `Please select exactly ${mysteryData.correctAnswers.length} suspects.`;
+                    messageBox.classList.add('error');
+                    return;
+                }
+
+                // Check for a correct answer
+                const allCorrect = mysteryData.correctAnswers.every(answer => selectedIds.includes(answer));
+                
+                if (allCorrect) {
+                    messageBox.textContent = 'Case closed! The final part of the link is revealed!';
+                    messageBox.classList.remove('error');
+                    messageBox.classList.add('success');
+                    nextLevelBtn.style.display = 'block';
+                    checkBtn.style.display = 'none';
+                    unlockLinkPart();
+                } else {
+                    gameState.murderMystery.triesLeft--;
+                    puzzleContainer.querySelector('#tries-left').textContent = `Tries left: ${gameState.murderMystery.triesLeft}`;
+                    messageBox.textContent = 'Incorrect combination. Try again!';
+                    messageBox.classList.add('error');
+                    messageBox.classList.remove('success');
+
+                    if (gameState.murderMystery.triesLeft <= 0) {
+                        messageBox.textContent = 'You have no tries left. The culprits escaped. Game Over!';
+                        checkBtn.style.display = 'none';
+                    }
+                }
+            }
+
+            // Game flow
+            function nextLevel() {
+                currentLevel++;
+                if (currentLevel < levels.length) {
+                    startLevel();
+                } else {
+                    // Final win state
+                    levelDisplay.textContent = 'Game Complete!';
+                    levelInfo.textContent = 'You have conquered all the puzzles. The secret link is fully unlocked!';
+                    puzzleContainer.innerHTML = '';
+                    messageBox.textContent = 'Congratulations!';
+                    messageBox.classList.add('success');
+                    nextLevelBtn.style.display = 'none';
+                    checkBtn.style.display = 'none';
+
+                    const finalLink = levels.map(l => l.linkPart).join('');
+                    const linkElement = document.createElement('a');
+                    linkElement.href = finalLink;
+                    linkElement.textContent = finalLink;
+                    linkElement.target = '_blank';
+                    linkElement.style.color = 'var(--link-color)';
+                    linkElement.style.textDecoration = 'underline';
+                    linkElement.style.fontSize = '1.2em';
+                    linkElement.style.marginTop = '10px';
+                    linkElement.style.wordBreak = 'break-all';
+
+                    puzzleContainer.appendChild(linkElement);
+                }
+            }
+
+            // Event listeners
+            nextLevelBtn.addEventListener('click', nextLevel);
+
+            // Start the game on page load
+            startLevel();
+        });
+    </script>
+</body>
+</html>
